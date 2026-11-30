@@ -14,7 +14,7 @@ class Task extends Model
     use softDeletes;
 
     protected $fillable = [
-        'name', 'pic_name', 'weight', 'progress', 'weight', 'porgress', 'status', 'priority', 'planned_start', 'target_end', 'budget_plan', 'notes'
+        'name', 'pic_name', 'weight', 'progress', 'status', 'priority', 'planned_start', 'target_end', 'budget_plan', 'notes'
     ];
 
     protected function casts(): array{
