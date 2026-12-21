@@ -65,6 +65,7 @@ class ProjectWorkflow
             'Hanya proyek berstatus Berjalan atau Revisi yang bisa diajukan.'
         );
         $this->requireReady($project);
+        $this->requireAllProgressComplete($project);
 
         $project->status = ProjectStatus::Submitted;
         $project->save();
@@ -84,12 +85,23 @@ class ProjectWorkflow
             $review->save();
 
             $project->status = $decision === ReviewDecision::Pass
-                ? ProjectStatus::Done
+                ? ProjectStatus::Passed
                 : ProjectStatus::Revision;
             $project->save();
 
             return $review;
         });
+    }
+
+    public function complete(Project $project): Project
+    {
+        $this->requireStatus($project, [ProjectStatus::Passed], 'Proyek hanya bisa dinyatakan selesai setelah lolos uji tester.');
+        $this->requireAllProgressComplete($project);
+
+        $project->status = ProjectStatus::Done;
+        $project->save();
+
+        return $project;
     }
 
     private function requireStatus(Project $project, array $allowed, string $message): void
@@ -106,5 +118,25 @@ class ProjectWorkflow
         if ($problems !== []) {
             throw ValidationException::withMessages(['project' => $problems]);
         }
+    }
+
+    private function requireAllProgressComplete(Project $project): void
+    {
+        $names = $project->tasks()
+            ->whereDoesntHave('children')
+            ->where('progress', '<', 100)
+            ->orderBy('id')
+            ->pluck('name');
+
+        if ($names->isEmpty()) {
+            return;
+        }
+
+        $list = $names->take(5)->implode(', ');
+        $more = $names->count() > 5 ? ' dan '.($names->count() - 5).' lainnya' : '';
+
+        throw ValidationException::withMessages([
+            'project' => ['Semua progres harus 100% sebelum dilanjutkan. Belum 100%: '.$list.$more.'.'],
+        ]);
     }
 }

@@ -39,6 +39,7 @@ class Project extends Model
             Role::Tester => $query->whereIn('status', [
                 ProjectStatus::Submitted->value,
                 ProjectStatus::Revision->value,
+                ProjectStatus::Passed->value,
                 ProjectStatus::Done->value,
             ]),
             default => $query->whereRaw('1 = 0'),

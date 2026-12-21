@@ -2,18 +2,18 @@ const projectId = new URLSearchParams(window.location.search).get('id');
 const EDITABLE = ['perencanaan', 'berjalan', 'revisi'];
 
 const PROJECT_STATUS = {
-  perencanaan: ['Perencanaan', 'bg-warning-subtle text-warning-emphasis'],
-  berjalan: ['Berjalan', 'bg-primary-subtle text-primary-emphasis'],
-  diajukan: ['Diajukan', 'bg-info-subtle text-info-emphasis'],
-  revisi: ['Revisi', 'bg-danger-subtle text-danger-emphasis'],
-  selesai: ['Selesai', 'bg-success-subtle text-success-emphasis'],
+  perencanaan: ['Perencanaan', 'st-planning'],
+  berjalan: ['Berjalan', 'st-running'],
+  diajukan: ['Diajukan', 'st-submitted'],
+  revisi: ['Revisi', 'st-revision'],
+  selesai: ['Selesai', 'st-done'],
 };
 
 const TASK_STATUS = {
-  not_started: ['Not Started', 'bg-secondary-subtle text-secondary-emphasis'],
-  in_progress: ['In Progress', 'bg-primary-subtle text-primary-emphasis'],
-  blocked: ['Blocked', 'bg-danger-subtle text-danger-emphasis'],
-  completed: ['Completed', 'bg-success-subtle text-success-emphasis'],
+  not_started: ['Not Started', 'st-notstarted'],
+  in_progress: ['In Progress', 'st-running'],
+  blocked: ['Blocked', 'st-blocked'],
+  completed: ['Completed', 'st-done'],
 };
 
 let project = null;

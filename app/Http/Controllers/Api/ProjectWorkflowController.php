@@ -60,4 +60,10 @@ class ProjectWorkflowController extends Controller
             $project->reviews()->with('reviewer')->latest()->get()
         );
     }
+    public function complete(Project $project, ProjectWorkflow $workflow): ProjectResource
+    {
+        Gate::authorize('complete', $project);
+
+        return new ProjectResource($workflow->complete($project)->refresh());
+    }
 }

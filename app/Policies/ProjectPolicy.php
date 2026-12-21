@@ -84,4 +84,9 @@ class ProjectPolicy
     {
         return $user->role === Role::Tester && $this->view($user, $project);
     }
+
+    public function complete(User $user, Project $project): bool
+    {
+        return $this->owns($user, $project);
+    }
 }

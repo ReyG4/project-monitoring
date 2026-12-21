@@ -1,9 +1,9 @@
 const STATUS = {
-  perencanaan: 'bg-warning-subtle text-warning-emphasis',
-  berjalan: 'bg-primary-subtle text-primary-emphasis',
-  diajukan: 'bg-info-subtle text-info-emphasis',
-  revisi: 'bg-danger-subtle text-danger-emphasis',
-  selesai: 'bg-success-subtle text-success-emphasis',
+  perencanaan: 'st-planning',
+  berjalan: 'st-running',
+  diajukan: 'st-submitted',
+  revisi: 'st-revision',
+  selesai: 'st-done',
 };
 
 function projectRow(project) {

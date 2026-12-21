@@ -34,9 +34,16 @@ body { background: var(--bg); color: var(--text); font-family: Inter, system-ui,
 .pill::before { content: ''; width: .4rem; height: .4rem; border-radius: 50%; background: currentColor; }
 .pill-perencanaan { background: #fff4d6; color: #92600a; }
 .pill-berjalan { background: #e8f0fe; color: #1d4ed8; }
-.pill-diajukan { background: #e0f2fe; color: #0369a1; }
-.pill-revisi { background: #fee2e2; color: #b91c1c; }
-.pill-selesai { background: #dcfce7; color: #15803d; }
+.pill-diajukan { background: #ede9fe; color: #6d28d9; }
+.pill-revisi { background: #ffedd5; color: #c2410c; }
+.pill-selesai { background: #15803d; color: #fff; }
+.st-planning { background: #fff4d6; color: #92600a; }
+.st-running { background: #e8f0fe; color: #1d4ed8; }
+.st-submitted { background: #ede9fe; color: #6d28d9; }
+.st-revision { background: #ffedd5; color: #c2410c; }
+.st-done { background: #15803d; color: #fff; }
+.st-notstarted { background: #eef1f6; color: #475569; }
+.st-blocked { background: #fee2e2; color: #b91c1c; }
 
 .progress { height: .5rem; background: #eaf0fa; border-radius: 999px; }
 .progress-bar { background: var(--blue); }

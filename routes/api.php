@@ -29,4 +29,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('projects/{project}/reviews', [ProjectWorkflowController::class, 'reviews']);
     Route::get('dashboard', DashboardController::class);
     Route::apiResource('users', UserController::class)->except(['show', 'destroy']);
+    Route::post('projects/{project}/complete', [ProjectWorkflowController::class, 'complete']);
 });
