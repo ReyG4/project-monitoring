@@ -30,4 +30,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('dashboard', DashboardController::class);
     Route::apiResource('users', UserController::class)->except(['show', 'destroy']);
     Route::post('projects/{project}/complete', [ProjectWorkflowController::class, 'complete']);
+    Route::put('tasks/{task}/comment', function (\Illuminate\Http\Request $request, \App\Models\Task $task) {
+        \Illuminate\Support\Facades\Gate::authorize('review', $task->project);
+        $data = $request->validate(['comment' => ['nullable', 'string', 'max:2000']]);
+        $task->tester_comment = $data['comment'] ?? null;
+        $task->save();
+
+        return response()->noContent();
+    });
 });

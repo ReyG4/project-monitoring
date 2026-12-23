@@ -42,6 +42,8 @@ body { background: var(--bg); color: var(--text); font-family: Inter, system-ui,
 .st-submitted { background: #ede9fe; color: #6d28d9; }
 .st-revision { background: #ffedd5; color: #c2410c; }
 .st-done { background: #15803d; color: #fff; }
+.st-passed { background: #ccfbf1; color: #0f766e; }
+.pill-lolos_uji { background: #ccfbf1; color: #0f766e; }
 .st-notstarted { background: #eef1f6; color: #475569; }
 .st-blocked { background: #fee2e2; color: #b91c1c; }
 

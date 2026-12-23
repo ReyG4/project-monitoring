@@ -6,6 +6,7 @@ const PROJECT_STATUS = {
   berjalan: ['Berjalan', 'st-running'],
   diajukan: ['Diajukan', 'st-submitted'],
   revisi: ['Revisi', 'st-revision'],
+  lolos_uji: ['Lolos Uji', 'st-passed'],
   selesai: ['Selesai', 'st-done'],
 };
 
@@ -193,7 +194,11 @@ function taskRow(task, level) {
           onclick: () => toggle(task.id),
         }, expanded.has(task.id) ? '▾' : '▸')
       : '',
-    el('span', { class: isRoot ? 'fw-semibold' : '' }, task.name)
+    el('span', { class: isRoot ? 'fw-semibold' : '' }, task.name),
+    el('div', { class: 'small text-muted' },
+      'Prioritas: ' + task.priority_label + ' · Mulai: ' + formatDate(task.planned_start)),
+    task.notes ? el('div', { class: 'small text-muted' }, 'Catatan: ' + task.notes) : '',
+    task.tester_comment ? el('div', { class: 'small text-danger' }, 'Komentar tester: ' + task.tester_comment) : ''
   );
 
   const subTotalOk = Math.abs(Number(task.children_weight_total ?? 100) - 100) < 0.01;
@@ -212,6 +217,22 @@ function taskRow(task, level) {
       class: 'btn btn-sm btn-outline-dark me-1',
       onclick: () => openExpenses(task),
     }, 'Biaya'));
+  }
+
+  if (level === 1 && currentUser().role === 'tester') {
+    actions.append(el('button', {
+      class: 'btn btn-sm btn-outline-primary',
+      onclick: async () => {
+        const comment = prompt('Komentar untuk "' + task.name + '":', task.tester_comment || '');
+        if (comment === null) return;
+        try {
+          await api('/tasks/' + task.id + '/comment', { method: 'PUT', body: { comment } });
+          await load();
+        } catch (error) {
+          showAlert(formatError(error));
+        }
+      },
+    }, 'Komentar'));
   }
 
   if (canEdit) {
@@ -507,10 +528,18 @@ function renderWorkflow() {
     buttons.push(el('button', { class: 'btn btn-primary btn-sm', onclick: openReview }, 'Beri review'));
   }
 
+  if (isOwner && project.status === 'lolos_uji') {
+    buttons.push(el('button', {
+      class: 'btn btn-success btn-sm',
+      onclick: () => runWorkflow('complete', 'Nyatakan proyek ini selesai?'),
+    }, 'Nyatakan selesai'));
+  }
+
   if (isOwner && project.status !== 'diajukan') {
     buttons.push(el('button', { class: 'btn btn-outline-danger btn-sm', onclick: deleteProject }, 'Hapus proyek'));
   }
 
+    buttons.push(el('a', { class: 'btn btn-outline-primary btn-sm', href: '/app/report.html?id=' + projectId }, 'Cetak laporan'));
   document.getElementById('workflow-actions').replaceChildren(...buttons);
 
   const banner = document.getElementById('review-banner');
@@ -525,9 +554,10 @@ function renderWorkflow() {
 
   document.getElementById('review-list').replaceChildren(...reviews.map((review) =>
     el('div', { class: 'border-bottom py-2' },
-      badge(review.decision_label, review.decision === 'lulus'
-        ? 'bg-success-subtle text-success-emphasis'
-        : 'bg-danger-subtle text-danger-emphasis'),
+      badge(review.decision_label, {
+        lulus: 'bg-success-subtle text-success-emphasis',
+        disetujui: 'bg-primary-subtle text-primary-emphasis',
+      }[review.decision] || 'bg-danger-subtle text-danger-emphasis'),
       ' ',
       el('span', { class: 'text-muted' }, (review.reviewer || '-') + ' · ' + new Date(review.created_at).toLocaleString('id-ID')),
       review.notes ? el('div', { class: 'mt-1' }, review.notes) : ''

@@ -33,15 +33,17 @@ class Project extends Model
         return $this->hasMany(Task::class);
     }
 
-    public function scopeVisibleTo(Builder $query, User $user): Builder{
+        public function scopeVisibleTo(Builder $query, User $user): Builder{
         return match ($user->role){
             Role::ProjectManager =>$query->where('created_by', $user->id),
-            Role::Tester => $query->whereIn('status', [
-                ProjectStatus::Submitted->value,
-                ProjectStatus::Revision->value,
-                ProjectStatus::Passed->value,
-                ProjectStatus::Done->value,
-            ]),
+            Role::Tester => $query->where(fn (Builder $inner) => $inner
+                ->whereIn('status', [
+                    ProjectStatus::Submitted->value,
+                    ProjectStatus::Revision->value,
+                    ProjectStatus::Passed->value,
+                    ProjectStatus::Done->value,
+                ])
+                ->orWhereHas('reviews')),
             default => $query->whereRaw('1 = 0'),
         };
     }

@@ -28,6 +28,7 @@ class TaskResource extends JsonResource
             'weight' => (float) $this->weight,
             'progress' => app(ProgressCalculator::class)->forTask($this->resource),
             'is_leaf' => $isLeaf,
+            'tester_comment' => $this->tester_comment,
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
             'priority' => $this->priority->value,

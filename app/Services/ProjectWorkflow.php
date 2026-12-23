@@ -65,7 +65,6 @@ class ProjectWorkflow
             'Hanya proyek berstatus Berjalan atau Revisi yang bisa diajukan.'
         );
         $this->requireReady($project);
-        $this->requireAllProgressComplete($project);
 
         $project->status = ProjectStatus::Submitted;
         $project->save();
@@ -77,6 +76,10 @@ class ProjectWorkflow
     {
         $this->requireStatus($project, [ProjectStatus::Submitted], 'Hanya proyek berstatus Diajukan yang bisa diperiksa.');
 
+        if ($decision === ReviewDecision::Pass) {
+            $this->requireAllProgressComplete($project);
+        }
+
         return DB::transaction(function () use ($project, $reviewer, $decision, $notes) {
             $review = new ProjectReview(['notes' => $notes]);
             $review->project_id = $project->id;
@@ -84,9 +87,11 @@ class ProjectWorkflow
             $review->decision = $decision;
             $review->save();
 
-            $project->status = $decision === ReviewDecision::Pass
-                ? ProjectStatus::Passed
-                : ProjectStatus::Revision;
+            $project->status = match ($decision) {
+                ReviewDecision::Pass => ProjectStatus::Passed,
+                ReviewDecision::Approved => ProjectStatus::Active,
+                ReviewDecision::Complaint => ProjectStatus::Revision,
+            };
             $project->save();
 
             return $review;
@@ -139,4 +144,4 @@ class ProjectWorkflow
             'project' => ['Semua progres harus 100% sebelum dilanjutkan. Belum 100%: '.$list.$more.'.'],
         ]);
     }
-}
+}   

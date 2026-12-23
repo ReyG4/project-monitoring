@@ -3,6 +3,7 @@ const STATUS = {
   berjalan: 'st-running',
   diajukan: 'st-submitted',
   revisi: 'st-revision',
+  lolos_uji: 'st-passed',
   selesai: 'st-done',
 };
 
